@@ -52,13 +52,13 @@ Xcode 工程与签名流程，不在 1.0.1 范围内。
 
 ## 安装
 
-发布产物在 [`releases/1.0.1/`](releases/1.0.1/)：
+发布产物：[GitHub Releases v1.0.1](https://github.com/JudeKwong/CookieBridge/releases/tag/v1.0.1)：
 
 - `CookieBridge-1.0.1-chromium-extension.zip`：Chrome / Edge
 - `CookieBridge-1.0.1-firefox-extension.xpi`：Firefox
 - `CookieBridge-1.0.1-source.zip`：AMO 源码审核包
 
-GitHub Releases：<https://github.com/JudeKwong/CookieBridge/releases>
+全部版本：<https://github.com/JudeKwong/CookieBridge/releases>
 
 ### Chrome / Edge（加载已解压）
 
@@ -183,7 +183,7 @@ CookieBridge/
 ├─ docs/                架构、隐私、测试、液态玻璃说明与截图
 ├─ site-src/            官网源码（构建产物 site/ 已 gitignore）
 ├─ relay/               局域网 WebDAV 中继与 cloudflared 示例
-├─ releases/1.0.1/      当前版本的本地发布产物
+├─ releases/            本地构建产物（已 gitignore，GitHub Releases 保存发布资产）
 ├─ package.json
 ├─ LICENSE
 └─ THIRD_PARTY_NOTICES.md
@@ -197,8 +197,8 @@ CookieBridge/
 - 当前版本：`1.0.1`。
 - 本地发布目录只保留两个平台包、校验和与发布说明；源码与文档不进入 `releases/`。
 - 按通用文件管理要求，Beta / 迭代版本不上传远端；正式版本发布时需要把两个平台包与源码资产
-  一起上传到 GitHub Release。本次未执行远端发布。
-- 产物校验：`releases/1.0.1/SHA256SUMS.txt`。
+  一起上传到 GitHub Release。1.0.0 与 1.0.1 均已上传。
+- 产物校验：GitHub Release 中的 `SHA256SUMS.txt`。
 
 ## 已知限制
 
