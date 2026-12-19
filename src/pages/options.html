@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CookieBridge 设置</title>
+  <link rel="stylesheet" href="../glass/glass.css">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+  <script src="../shared/core.js"></script>
+  <script src="../shared/api.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="theme.js"></script>
+</head>
+<body>
+  <canvas id="aurora" aria-hidden="true"></canvas>
+  <div class="app options">
+    <header class="topbar glass-panel">
+      <div class="brand-row">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <defs>
+              <linearGradient id="ologo" x1="7" y1="8" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a9ffe9"/>
+                <stop offset="1" stop-color="#6f9dff"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="12" fill="rgba(255,255,255,.055)" stroke="rgba(255,255,255,.22)"/>
+            <path d="M9 25.5c3.2-8.2 7.4-12.3 11-12.3s7.8 4.1 11 12.3" stroke="url(#ologo)" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M11 29.5h18" stroke="url(#ologo)" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+            <circle cx="20" cy="21.5" r="3.1" fill="url(#ologo)"/>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <h1>CookieBridge</h1>
+          <p>把登录状态，安全地从一个浏览器带到另一个。</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="saveState" class="pill tiny"><span class="dot ok"></span><span>自动保存</span></span>
+        <span id="headerStatus" class="pill"><span id="headerDot" class="dot"></span><span id="headerStatusText">读取中…</span></span>
+        <button id="headerSync" class="btn icon-only sm btn-quiet" data-glass="button" aria-label="立即同步" title="立即同步">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9a7 7 0 0 1 11.4-2.6L20 9M4 15l2.5 2.6A7 7 0 0 0 17.9 15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="nav-row">
+      <nav id="tabs" class="tabbar" role="tablist" aria-label="设置导航">
+        <button role="tab" data-tab="sync" aria-selected="true" aria-controls="panel-sync">同步</button>
+        <button role="tab" data-tab="sites" aria-selected="false" aria-controls="panel-sites">站点规则</button>
+        <button role="tab" data-tab="history" aria-selected="false" aria-controls="panel-history">历史</button>
+        <button role="tab" data-tab="settings" aria-selected="false" aria-controls="panel-settings">外观与数据</button>
+        <button role="tab" data-tab="about" aria-selected="false" aria-controls="panel-about">关于</button>
+      </nav>
+    </div>
+
+    <main class="panels">
+      <section id="panel-sync" class="panel" data-panel="sync" role="tabpanel">
+        <div class="page-head">
+          <div>
+            <h2>同步</h2>
+            <p>连接你自己的 WebDAV 目录。Cookie 在离开浏览器前完成加密，不经过任何第三方中继。</p>
+          </div>
+          <span id="cryptoBadge" class="pill"><span class="dot ok"></span><span id="cryptoBadgeText">AES-256-GCM</span></span>
+        </div>
+
+        <div class="grid2">
+          <section class="glass-panel card">
+            <div class="card-head">
+              <h3>云端通道</h3>
+              <span id="connectionBadge" class="pill tiny"><span class="dot"></span><span>未配置</span></span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="davLanUrl">局域网地址（可选）</label>
+                <input id="davLanUrl" class="input" type="url" autocomplete="off" spellcheck="false"
+                  placeholder="http://192.168.1.10:8787/dav/">
+                <span class="hint">同一个 Wi-Fi 下优先走这里；留空则只用公网地址。</span>
+              </div>
+              <div class="field">
+                <label for="davUrl">公网 / 隧道地址</label>
+                <input id="davUrl" class="input" type="url" autocomplete="off" spellcheck="false"
+                  placeholder="https://sync.example.com/dav/">
+                <span class="hint">Cloudflare Tunnel 或公网 WebDAV 地址；外网使用。CookieBridge 会在目录中写入 <code>cookiebridge-sync.json</code>。</span>
+              </div>
+              <div class="field">
+                <label for="endpointMode">连接方式</label>
+                <div class="select-wrap">
+                  <select id="endpointMode" class="select">
+                    <option value="auto">自动：局域网优先，失败回退公网</option>
+                    <option value="lan">仅局域网</option>
+                    <option value="public">仅公网</option>
+                  </select>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="davUser">用户名</label>
+                  <input id="davUser" class="input" type="text" autocomplete="username" spellcheck="false" placeholder="可留空">
+                </div>
+                <div class="field">
+                  <label for="davPass">密码 / 应用密码</label>
+                  <div class="input-wrap">
+                    <input id="davPass" class="input" type="password" autocomplete="current-password" placeholder="Basic Auth">
+                    <button id="davPassToggle" class="reveal" type="button" aria-label="显示密码" title="显示密码"></button>
+                  </div>
+                </div>
+              </div>
+              <div class="endpoint-preview mono" id="filePreview">尚未填写目录</div>
+              <div class="row between">
+                <span id="testStatus" class="tiny muted">保存后可以测试读写权限</span>
+                <button id="testBtn" class="btn sm" type="button" data-glass="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg>
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span>测试连接</span>
+                </button>
+              </div>
+              <div id="testResults" class="test-results" aria-live="polite"></div>
+              <div class="notice">
+                支持标准 WebDAV。局域网建议填写本机中继的 <code>http://IP:8787/dav/</code>；外网使用 Cloudflare Tunnel 的 HTTPS 地址。
+                两个地址应指向同一份数据。仅支持 Basic Auth，请使用应用密码。
+              </div>
+            </div>
+          </section>
+
+          <section class="glass-panel card">
+            <div class="card-head">
+              <h3>同步策略</h3>
+              <span class="pill tiny">本地优先</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <span class="label">方向</span>
+                <div class="segmented">
+                  <label><input type="radio" name="syncMode" value="merge"><b>双向合并</b><span>取并集，同名按冲突策略</span></label>
+                  <label><input type="radio" name="syncMode" value="upload"><b>仅上传</b><span>用本机覆盖远端</span></label>
+                  <label><input type="radio" name="syncMode" value="download"><b>仅下载</b><span>用远端覆盖本机</span></label>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="conflict">同名 Cookie</label>
+                  <div class="select-wrap">
+                    <select id="conflict" class="select">
+                      <option value="remote">远端优先（推荐）</option>
+                      <option value="local">本机优先</option>
+                      <option value="expiry">有效期更长优先</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="autoMinutes">自动同步</label>
+                  <div class="select-wrap">
+                    <select id="autoMinutes" class="select">
+                      <option value="0">关闭</option>
+                      <option value="15">每 15 分钟</option>
+                      <option value="60">每小时</option>
+                      <option value="360">每 6 小时</option>
+                      <option value="1440">每天</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="switch-row">
+                <div class="switch-copy"><b>端到端加密</b><span>AES-256-GCM · PBKDF2-SHA256</span></div>
+                <input id="encryption" type="checkbox" aria-label="端到端加密">
+              </div>
+              <div class="field" id="passphraseField">
+                <label for="passphrase">同步口令</label>
+                <div class="input-wrap">
+                  <input id="passphrase" class="input" type="password" autocomplete="new-password" placeholder="至少 8 个字符，两台浏览器保持一致">
+                  <button id="passphraseToggle" class="reveal" type="button" aria-label="显示口令" title="显示口令"></button>
+                </div>
+                <span class="hint">口令只保存在本机，不会写入远端文件。修改口令后，旧口令加密的远端文件将无法解密；请先用旧口令同步，或改用“仅上传”重建副本。</span>
+              </div>
+              <div id="encryptionNotice" class="notice warn">开启加密后，口令是恢复同步数据的唯一方式，请自行妥善保管。</div>
+              <div class="switch-row">
+                <div class="switch-copy"><b>包含会话 Cookie</b><span>关闭后只同步带有效期的 Cookie</span></div>
+                <input id="includeSession" type="checkbox" aria-label="包含会话 Cookie">
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="glass-panel card run-card">
+          <div class="run-stats">
+            <div class="stat"><span id="statTotal" class="value num">—</span><span class="key">可同步</span></div>
+            <div class="stat"><span id="statDomains" class="value num">—</span><span class="key">域名</span></div>
+            <div class="stat"><span id="statSecure" class="value num">—</span><span class="key">Secure</span></div>
+            <div class="stat"><span id="statSession" class="value num">—</span><span class="key">会话</span></div>
+          </div>
+          <div class="run-copy">
+            <span id="lastSyncText" class="tiny muted">还没有同步记录</span>
+            <span id="lastResultText" class="tiny">准备就绪</span>
+            <span id="remotePath" class="tiny faint mono"></span>
+          </div>
+          <button id="syncNow" class="btn btn-primary" type="button" data-glass="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9a7 7 0 0 1 11.4-2.6L20 9M4 15l2.5 2.6A7 7 0 0 0 17.9 15"/></svg>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span id="syncNowLabel">立即同步</span>
+          </button>
+        </section>
+      </section>
+
+      <section id="panel-sites" class="panel" data-panel="sites" role="tabpanel" hidden>
+        <div class="page-head">
+          <div>
+            <h2>站点规则</h2>
+            <p>默认同步所有可访问的 Cookie。你可以只放行指定域名，或排除不想同步的站点。</p>
+          </div>
+          <span id="siteRuleHint" class="pill">全部站点</span>
+        </div>
+
+        <section class="glass-panel card">
+          <div class="field">
+            <span class="label">过滤模式</span>
+            <div class="segmented">
+              <label><input type="radio" name="filterMode" value="all"><b>全部站点</b><span>同步所有 Cookie</span></label>
+              <label><input type="radio" name="filterMode" value="allow"><b>仅白名单</b><span>只同步列表内域名</span></label>
+              <label><input type="radio" name="filterMode" value="block"><b>排除黑名单</b><span>不同步列表内域名</span></label>
+            </div>
+          </div>
+          <div id="filterNote" class="notice"></div>
+          <div class="card-head list-head">
+            <h3 id="listTitle">排除的域名</h3>
+            <span id="listCount" class="pill tiny">0</span>
+          </div>
+          <form id="addDomainForm" class="add-row">
+            <input id="domainInput" class="input" type="text" spellcheck="false" autocomplete="off"
+              placeholder="example.com（含子域名）" aria-label="添加域名">
+            <button id="addDomainBtn" class="btn sm" type="submit" data-glass="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>添加</span>
+            </button>
+            <button id="addCurrentBtn" class="btn sm btn-quiet" type="button" data-glass="button">当前站点</button>
+          </form>
+          <div id="domainList" class="domain-list"></div>
+        </section>
+      </section>
+
+      <section id="panel-history" class="panel" data-panel="history" role="tabpanel" hidden>
+        <div class="page-head">
+          <div>
+            <h2>同步历史</h2>
+            <p>最近 60 次同步与导入记录。失败记录会保留错误码，方便排查。</p>
+          </div>
+          <button id="clearHistoryBtn" class="btn sm btn-quiet" type="button" data-glass="button">清空记录</button>
+        </div>
+        <section class="glass-panel card">
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </section>
+
+      <section id="panel-settings" class="panel" data-panel="settings" role="tabpanel" hidden>
+        <div class="page-head">
+          <div>
+            <h2>外观与数据</h2>
+            <p>调整液态玻璃的观感、设备名称，以及本地数据的导入导出。</p>
+          </div>
+          <span class="pill">v__VERSION__</span>
+        </div>
+        <div class="grid2">
+          <section class="glass-panel card">
+            <div class="card-head"><h3>外观</h3><span class="pill tiny">Liquid Glass</span></div>
+            <div class="form-grid">
+              <div class="two-col">
+                <div class="field">
+                  <label for="theme">主题</label>
+                  <div class="select-wrap">
+                    <select id="theme" class="select">
+                      <option value="auto">跟随系统</option>
+                      <option value="dark">深色</option>
+                      <option value="light">浅色</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="reflection">玻璃反光</label>
+                  <div class="select-wrap">
+                    <select id="reflection" class="select">
+                      <option value="soft">自然融合</option>
+                      <option value="subtle">低调微光</option>
+                      <option value="crystal">晶莹通透</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="switch-row">
+                <div class="switch-copy"><b>减少动态效果</b><span>关闭按压位移与追光，保留状态反馈</span></div>
+                <input id="reduceMotion" type="checkbox" aria-label="减少动态效果">
+              </div>
+              <div class="notice">玻璃折射以页面背后的极光画布为采样源；关闭 WebGL 时会自动退化为 CSS 分层外观，控件仍可正常使用。</div>
+            </div>
+          </section>
+
+          <section class="glass-panel card">
+            <div class="card-head"><h3>设备</h3><span class="pill tiny">仅本机</span></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="deviceName">设备名称</label>
+                <input id="deviceName" class="input" type="text" maxlength="64" autocomplete="off">
+                <span class="hint">会写入同步文件的来源信息，方便识别是哪台浏览器。</span>
+              </div>
+              <div class="field">
+                <label>设备 ID</label>
+                <input id="deviceId" class="input mono tiny" type="text" readonly>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="glass-panel card">
+          <div class="card-head"><h3>数据</h3><span class="pill tiny">导出内容同样受加密保护</span></div>
+          <div class="data-actions">
+            <button id="exportBtn" class="btn" type="button" data-glass="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m8 7 4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+              <span>导出 Cookie</span>
+            </button>
+            <button id="importBtn" class="btn" type="button" data-glass="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14V3"/><path d="m8 10 4 4 4-4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+              <span>导入 Cookie</span>
+            </button>
+            <button id="resetSettings" class="btn btn-danger" type="button" data-glass="button">重置设置</button>
+          </div>
+          <p class="hint">导入只新增或覆盖，不会删除现有 Cookie。重置设置不会清除浏览器 Cookie。</p>
+        </section>
+
+        <section class="glass-panel card">
+          <div class="card-head"><h3>权限</h3><span class="pill tiny">最小可用范围</span></div>
+          <ul class="permission-list">
+            <li><b>cookies</b><span>读取并按同步结果写入 Cookie；这是核心功能。</span></li>
+            <li><b>所有网站</b><span>Cookie 需要按域名读写；扩展不会读取网页正文，只处理 Cookie。</span></li>
+            <li><b>storage</b><span>保存设置、同步历史与设备标识，全部留在本机。</span></li>
+            <li><b>alarms</b><span>按你选择的间隔触发自动同步。</span></li>
+          </ul>
+        </section>
+      </section>
+
+      <section id="panel-about" class="panel" data-panel="about" role="tabpanel" hidden>
+        <div class="about-hero glass-panel">
+          <div class="about-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="alogo" x1="10" y1="12" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#a9ffe9"/>
+                  <stop offset="1" stop-color="#6f9dff"/>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="62" height="62" rx="19" fill="rgba(255,255,255,.055)" stroke="rgba(255,255,255,.22)"/>
+              <path d="M14 40c5-13 12-19.5 18-19.5S45 27 50 40" stroke="url(#alogo)" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M17 47h30" stroke="url(#alogo)" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+              <circle cx="32" cy="34" r="4.6" fill="url(#alogo)"/>
+            </svg>
+          </div>
+          <div>
+            <h2>CookieBridge</h2>
+            <p>一个不做账号体系、不经过第三方服务器的跨浏览器 Cookie 同步工具。</p>
+            <div class="about-meta">
+              <span class="pill">版本 <b id="aboutVersion">1.0.0</b></span>
+              <span class="pill">MIT License</span>
+              <span class="pill">无遥测</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <section class="glass-panel card">
+            <div class="card-head"><h3>它如何工作</h3></div>
+            <ol class="steps">
+              <li><b>读取</b><span>按站点规则筛选本机 Cookie。</span></li>
+              <li><b>加密</b><span>用你的口令派生 AES-256-GCM 密钥，在本地完成加密。</span></li>
+              <li><b>写入 WebDAV</b><span>只把密文放进你指定的目录。</span></li>
+              <li><b>另一端拉取</b><span>Firefox / Chrome / Edge 用同一口令解密并写回 Cookie。</span></li>
+            </ol>
+          </section>
+          <section class="glass-panel card">
+            <div class="card-head"><h3>隐私边界</h3></div>
+            <ul class="privacy-list">
+              <li>没有 CookieBridge 账号，没有分析埋点，没有远程字体或 CDN。</li>
+              <li>WebDAV 账号、口令与同步口令只保存在本机扩展存储中。</li>
+              <li>同步文件默认加密；关闭加密会明确提示明文风险。</li>
+              <li>同步只新增或覆盖，不删除本机 Cookie。</li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="glass-panel card">
+          <div class="card-head"><h3>许可证与第三方</h3><span class="pill tiny">保留声明</span></div>
+          <p class="license-copy">
+            CookieBridge 以 MIT 许可证发布。界面按钮、标签栏与开关使用
+            <b>Qyin Liquid Glass 2.0.0</b>（Copyright © 2026 Qyin24，MIT），文件头声明已保留。
+            完整许可证见扩展包内的 <code>LICENSE</code> 与 <code>THIRD_PARTY_NOTICES.md</code>。
+          </p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="page-foot">
+      <span>CookieBridge __VERSION__ · 本地优先 · 无遥测</span>
+      <span class="tiny faint">为 Chrome、Edge、Firefox 构建</span>
+    </footer>
+  </div>
+
+  <input id="fileInput" type="file" accept=".json,application/json,text/plain" hidden>
+
+  <dialog id="importDialog" class="modal" aria-labelledby="importTitle">
+    <div class="glass-panel modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="importTitle">导入 Cookie</h2>
+          <p id="importMeta">正在读取文件…</p>
+        </div>
+        <button id="closeImport" class="btn icon-only sm btn-quiet" data-glass="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="importBody" class="import-body"></div>
+      <div class="modal-actions">
+        <button id="cancelImport" class="btn sm btn-quiet" data-glass="button">取消</button>
+        <button id="confirmImport" class="btn sm btn-primary" data-glass="button">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span>确认导入</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="resetDialog" class="modal" aria-labelledby="resetTitle">
+    <div class="glass-panel modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="resetTitle">重置设置？</h2>
+          <p>会清空 WebDAV、口令、站点规则与外观设置，保留设备 ID 和名称。浏览器 Cookie 不受影响。</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelReset" class="btn sm btn-quiet" data-glass="button">取消</button>
+        <button id="confirmReset" class="btn sm btn-danger" data-glass="button">确认重置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../glass/core.js"></script>
+  <script src="../glass/optics.js"></script>
+  <script src="../glass/button.js"></script>
+  <script src="../glass/tabs.js"></script>
+  <script src="../glass/track.js"></script>
+  <script src="../glass/switch.js"></script>
+  <script src="ui.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  relay:
+    build: .
+    container_name: cookiebridge-relay
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      CB_RELAY_USER: ${CB_RELAY_USER}
+      CB_RELAY_PASS: ${CB_RELAY_PASS}
+      CB_RELAY_DATA: /data
+    volumes:
+      - ./data:/data

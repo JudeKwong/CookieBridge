@@ -1,0 +1,12 @@
+node_modules/
+.build/
+.artifacts/
+.secrets/
+site/
+docs/site-screens/
+releases/
+relay/data/
+relay/.env
+*.log
+Thumbs.db
+.DS_Store

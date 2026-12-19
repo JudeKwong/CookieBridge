@@ -1,0 +1,28 @@
+{
+  "background": {
+    "scripts": [
+      "shared/core.js",
+      "shared/api.js",
+      "shared/storage.js",
+      "shared/transports.js",
+      "shared/sync.js",
+      "background/service-worker.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{65155ce4-7abe-4d94-9336-e3f890b99754}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "authenticationInfo",
+          "browsingActivity",
+          "websiteContent"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}
