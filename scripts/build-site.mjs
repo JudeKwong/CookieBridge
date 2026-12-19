@@ -128,13 +128,6 @@ for (const file of ['glass.css', 'core.js', 'optics.js', 'button.js']) {
   fs.copyFileSync(path.join(ROOT, 'src', 'glass', file), path.join(glassDir, file));
 }
 
-const downloads = path.join(OUT, 'assets', 'downloads');
-fs.mkdirSync(downloads, { recursive: true });
-fs.copyFileSync(CHROMIUM, path.join(downloads, path.basename(CHROMIUM)));
-fs.copyFileSync(FIREFOX, path.join(downloads, path.basename(FIREFOX)));
-if (fs.existsSync(path.join(RELEASE, 'SHA256SUMS.txt'))) {
-  fs.copyFileSync(path.join(RELEASE, 'SHA256SUMS.txt'), path.join(downloads, 'SHA256SUMS.txt'));
-}
 fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(OUT, 'LICENSE'));
 fs.copyFileSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'), path.join(OUT, 'THIRD_PARTY_NOTICES.md'));
 

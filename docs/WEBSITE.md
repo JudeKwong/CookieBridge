@@ -30,8 +30,8 @@ npm run site:all       # 截图优化 + OG 图 + 构建
 npm run site:preview   # http://127.0.0.1:4173/
 ```
 
-`site:build` 会从 `releases/1.0.1/` 复制下载包、读取 SHA256，并检测 Firefox XPI 是否带
-`META-INF` 签名，自动切换“AMO 已签名 / 未签名开发包”文案。
+`site:build` 会从 `releases/1.0.1/` 读取包大小、SHA256 与 Firefox 签名状态用于展示；
+**所有下载按钮统一跳转到 GitHub Releases**，站点不再复制安装包。
 
 ## 部署到 Cloudflare Pages
 
@@ -116,6 +116,7 @@ https://cookiebridge.pages.dev/privacy/
   HTTP 返回 301 到 HTTPS，证书校验通过（`ssl_verify_result=0`）。
 - 已部署 Cloudflare 安全头（CSP、X-Frame-Options、Referrer-Policy 等）。
 - Edge 桌面 1440×1000、手机 390×844 均无横向溢出。
-- 6 个内部锚点、2 个下载链接、3 张界面截图、5 个玻璃控件加载正常。
+- 6 个内部锚点、4 个下载 CTA、3 张界面截图、5 个玻璃控件加载正常。
+- 所有下载 CTA 均指向 <https://github.com/JudeKwong/CookieBridge/releases>。
 - 深/浅主题、截图切换、移动导航、HTML 下载导航均验证通过。
 - 无控制台错误、无未捕获异常、无失败请求。

@@ -22,7 +22,7 @@ page.on('console', (message) => { if (message.type() === 'error') errors.push(me
 page.on('pageerror', (error) => pageErrors.push(error.message));
 page.on('requestfailed', (request) => failedRequests.push(request.url() + ' ' + (request.failure()?.errorText || '')));
 
-await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(900);
 
 const desktop = await page.evaluate(() => {
@@ -46,7 +46,7 @@ const desktop = await page.evaluate(() => {
     images: { total: document.images.length, loaded },
     glass: { lenses: document.querySelectorAll('.qg-lens').length, rendered: document.querySelectorAll('.qg-lens.qg-rendered').length, hosts: document.querySelectorAll('.qg-host').length },
     anchors: Array.from(document.querySelectorAll('a[href^="#"]')).map((a) => a.getAttribute('href')).filter((href) => href.length > 1 && !document.querySelector(href)),
-    downloadLinks: Array.from(document.querySelectorAll('a[download]')).map((a) => a.getAttribute('href'))
+    downloadLinks: Array.from(document.querySelectorAll('a[data-download]')).map((a) => a.getAttribute('href'))
   };
 });
 
@@ -56,15 +56,12 @@ assert.equal(desktop.anchors.length, 0, 'all anchor targets must exist');
 assert.ok(desktop.sections >= 6);
 assert.ok(desktop.glass.lenses >= 5, 'glass controls should be mounted');
 assert.ok(desktop.glass.rendered >= 3, 'glass optics should render');
+assert.ok(desktop.downloadLinks.length >= 4, 'all download CTAs should point to GitHub Releases');
+for (const href of desktop.downloadLinks) {
+  assert.equal(href, 'https://github.com/JudeKwong/CookieBridge/releases');
+}
 assert.equal(errors.length, 0, errors.join('\n'));
 assert.equal(pageErrors.length, 0, pageErrors.join('\n'));
-
-for (const href of desktop.downloadLinks) {
-  const url = new URL(href, BASE + '/');
-  const response = await page.request.get(url.toString());
-  assert.equal(response.status(), 200, href);
-  assert.ok(Number(response.headers()['content-length'] || 0) > 10000, href);
-}
 
 if (await page.evaluate(() => document.documentElement.dataset.theme) !== 'dark') {
   await page.click('#themeToggle');
@@ -91,7 +88,7 @@ assert.equal(shotState.pressed, 'true');
 assert.ok(shotState.src.includes('popup-dark'));
 
 await page.setViewportSize({ width: 390, height: 844 });
-await page.reload({ waitUntil: 'networkidle' });
+await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(700);
 const mobile = await page.evaluate(() => ({
   scrollWidth: document.documentElement.scrollWidth,
@@ -107,7 +104,7 @@ await page.waitForTimeout(150);
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#siteNav')).display), 'flex');
 await page.screenshot({ path: path.join(SHOTS, 'site-mobile.png'), fullPage: true });
 
-await page.goto(BASE + '/privacy/', { waitUntil: 'networkidle' });
+await page.goto(BASE + '/privacy/', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(500);
 const privacy = await page.evaluate(() => ({
   title: document.title,
