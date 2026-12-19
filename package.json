@@ -1,0 +1,35 @@
+{
+  "name": "cookiebridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CookieBridge - 在 Chrome、Edge、Firefox 之间加密同步 Cookie 的浏览器扩展",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "pretest:e2e": "node scripts/build.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "prelint:firefox": "node scripts/build.mjs",
+    "lint:firefox": "web-ext lint --source-dir .build/firefox",
+    "sign:firefox": "node scripts/sign-firefox.mjs",
+    "release:firefox": "node scripts/build.mjs && node scripts/sign-firefox.mjs",
+    "site:images": "python scripts/optimize-site-images.py",
+    "site:og": "node scripts/make-og.mjs",
+    "site:build": "node scripts/build-site.mjs",
+    "site:all": "npm run site:images && npm run site:og && npm run site:build",
+    "site:preview": "python -m http.server 4173 --directory site",
+    "site:deploy": "npm run site:build && npx --yes wrangler@4.176.0 pages deploy site --project-name cookiebridge --branch main",
+    "site:dns": "node scripts/set-cloudflare-dns.mjs",
+    "site:oauth": "node scripts/cloudflare-oauth-dns.mjs",
+    "source:zip": "node scripts/build-source.mjs",
+    "icons": "python scripts/make_icons.py"
+  },
+  "devDependencies": {
+    "marked": "^18.4.2",
+    "playwright-core": "^1.66.1",
+    "web-ext": "^10.10.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
