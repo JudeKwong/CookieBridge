@@ -6,6 +6,13 @@ Chrome / Edge / Firefox 扩展 · 局域网 / Cloudflare Tunnel · AES-256-GCM �
 官网：<https://cookiebridge.judekwong.com/>（Cloudflare Pages；自定义域名已生效）
 GitHub：<https://github.com/JudeKwong/CookieBridge>
 
+> **官网**：[cookiebridge.judekwong.com](https://cookiebridge.judekwong.com/) ·
+> **下载**：[GitHub Releases](https://github.com/JudeKwong/CookieBridge/releases) ·
+> **隐私政策**：[cookiebridge.judekwong.com/privacy](https://cookiebridge.judekwong.com/privacy/)
+>
+> 官网源码在 [`site-src/`](site-src/)，通过 Cloudflare Pages 部署；部署步骤见
+> [docs/WEBSITE.md](docs/WEBSITE.md)。
+
 <p>
   <img src="docs/screenshots/popup-dark.png" width="320" alt="CookieBridge 弹窗深色主题">
   <img src="docs/screenshots/options-dark.png" width="860" alt="CookieBridge 设置页深色主题">
