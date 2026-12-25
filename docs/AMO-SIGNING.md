@@ -1,13 +1,38 @@
-# Firefox 签名（AMO / unlisted）
+# Firefox 发布（AMO listed / unlisted）
 
-Firefox 正式版只安装由 Mozilla 签名的扩展。CookieBridge 的签名流程是：
+Firefox 正式版只安装由 Mozilla 签名的扩展。AMO 项目 `cookiebridge` 的 1.0.0 已通过审核并公开；
+1.0.1 通过下方 **listed** 流程发布到商店。
+
+## 公开商店（listed）
+
+`npm run publish:firefox` 使用 AMO API v5（JWT API Key + Secret）直接上传，不操作浏览器：
+
+```powershell
+npm run build
+npm run source:zip
+npm run publish:firefox
+```
+
+脚本会：
+
+- 以 `listed` 渠道提交 `.build/firefox`（1.0.1）；
+- 通过 `--upload-source-code` 提交 `releases/1.0.1/CookieBridge-1.0.1-source.zip`；
+- 使用 `--approval-timeout 0`，上传成功后立即返回，不阻塞等待人工审核；
+- 写入 `releases/1.0.1/AMO_SUBMISSION.json`：`pending_review` 或 `signed`。
+
+AMO 审核通过后，再从开发者中心下载签名 XPI，替换发布包、重新生成 SHA256，并更新 GitHub Release
+与官网。审核期间官网不会把 1.0.1 误标为“已签名”。
+
+## 自发布签名（unlisted）
+
+下面是 unlisted 自发布签名流程：
 
 1. 用你的 AMO 账号生成 API 凭证。
 2. `web-ext sign --channel=unlisted` 把 `.build/firefox` 提交到 addons.mozilla.org。
 3. AMO 返回签名后的 XPI。
 4. 脚本用签名 XPI 替换 `releases/1.0.1/` 里的未签名包，并更新 SHA256 与发布说明。
 
-整个过程不需要把扩展公开上架；`unlisted` 是“自发布签名”，不会出现在 AMO 搜索结果里。
+`unlisted` 不会出现在 AMO 搜索结果里。
 
 ## 一次性准备
 
