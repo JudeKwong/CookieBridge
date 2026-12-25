@@ -45,7 +45,7 @@ CookieBridge 用**你自己的 WebDAV 目录**当同步通道：读取指定范�
 | --- | --- | --- |
 | Microsoft Edge | 111+ | 已在 Edge 159 上完成端到端自动化验证 |
 | Google Chrome | 111+ | 与 Edge 共用同一 MV3 包；Chrome 稳定版对 `--load-extension` 有限制，本机未做运行时验证 |
-| Mozilla Firefox | 140+（桌面） | 独立 MV3 包，`web-ext lint` 0 error / 0 warning；AMO 签名流程已准备好；未做 Firefox 运行时验证 |
+| Mozilla Firefox | 140+（桌面） | 独立 MV3 包，`web-ext lint` 0 error / 0 warning；1.0.0 已通过 AMO 审核公开，1.0.1 已提交审核；未做 Firefox 运行时验证 |
 
 CookieBridge 只处理浏览器 Cookie，不注入网页、不读取页面正文。Safari 扩展需要另外的
 Xcode 工程与签名流程，不在 1.0.1 范围内。
@@ -68,7 +68,7 @@ Xcode 工程与签名流程，不在 1.0.1 范围内。
 
 ### Firefox
 
-未签名包只能临时载入：
+1.0.1 已提交 AMO 公开商店审核；审核通过前，未签名包只能临时载入：
 
 1. 打开 `about:debugging#/runtime/this-firefox`。
 2. 选择“临时载入附加组件”，选中 `CookieBridge-1.0.1-firefox-extension.xpi`。

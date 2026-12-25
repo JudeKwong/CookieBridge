@@ -133,6 +133,11 @@ fs.copyFileSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'), path.join(OUT, 'THIRD
 
 let signed = false;
 try { signed = hasMozillaSignature(listZipEntries(FIREFOX)); } catch (error) { signed = false; }
+let pendingAmo = false;
+try {
+  const submission = JSON.parse(fs.readFileSync(path.join(RELEASE, 'AMO_SUBMISSION.json'), 'utf8'));
+  pendingAmo = !signed && submission.status === 'pending_review';
+} catch (error) { pendingAmo = false; }
 const sums = readSums();
 const shaChromium = sums.get(path.basename(CHROMIUM)) || hash(CHROMIUM);
 const shaFirefox = sums.get(path.basename(FIREFOX)) || hash(FIREFOX);
@@ -143,14 +148,16 @@ const replacements = {
   '{{SHA256_FIREFOX}}': shaFirefox,
   '{{CHROMIUM_SIZE}}': size(CHROMIUM),
   '{{FIREFOX_SIZE}}': size(FIREFOX),
-  '{{FIREFOX_STATUS}}': signed ? 'AMO 已签名' : '未签名开发包',
+  '{{FIREFOX_STATUS}}': signed ? 'AMO 已签名' : (pendingAmo ? 'AMO 审核中' : '未签名开发包'),
   '{{FIREFOX_STATUS_CLASS}}': signed ? 'ok' : 'warn',
   '{{FIREFOX_INSTALL_SHORT}}': signed
     ? '已由 AMO 签名，可永久安装。'
-    : '当前为未签名开发包，只能临时载入。',
+    : (pendingAmo ? '已提交 AMO 审核，当前仍是未签名开发包，只能临时载入。' : '当前为未签名开发包，只能临时载入。'),
   '{{FIREFOX_INSTALL_NOTE}}': signed
     ? '此包已由 Mozilla AMO 签名；Firefox 140+ 可永久安装，重启浏览器后仍保留。'
-    : '当前发布包尚未签名：请在 about:debugging 中临时载入；AMO 签名完成后会替换成可永久安装的 XPI。'
+    : (pendingAmo
+      ? '1.0.1 已提交 Mozilla AMO 公开商店审核（审核中）；通过后官网与 GitHub 会替换为可永久安装的签名 XPI。'
+      : '当前发布包尚未签名：请在 about:debugging 中临时载入；AMO 签名完成后会替换成可永久安装的 XPI。')
 };
 
 function applyReplacements(text) {
@@ -182,6 +189,6 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="U
 `);
 
 console.log('[site] built ' + path.relative(ROOT, OUT));
-console.log('  version ' + VERSION + ' · firefox ' + (signed ? 'signed' : 'unsigned'));
+console.log('  version ' + VERSION + ' · firefox ' + (signed ? 'signed' : (pendingAmo ? 'pending AMO review' : 'unsigned')));
 console.log('  chromium ' + size(CHROMIUM) + ' · firefox ' + size(FIREFOX));
 console.log('  privacy -> /privacy/');

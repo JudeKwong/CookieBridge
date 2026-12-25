@@ -20,6 +20,9 @@ npm run publish:firefox
 - 使用 `--approval-timeout 0`，上传成功后立即返回，不阻塞等待人工审核；
 - 写入 `releases/1.0.1/AMO_SUBMISSION.json`：`pending_review` 或 `signed`。
 
+当前状态：1.0.1 已于 2026-12-25 提交 listed 审核，AMO 开发者版本 ID 为 `6924140`；
+状态 `pending_review`，等待 Mozilla 审核。
+
 AMO 审核通过后，再从开发者中心下载签名 XPI，替换发布包、重新生成 SHA256，并更新 GitHub Release
 与官网。审核期间官网不会把 1.0.1 误标为“已签名”。
 

@@ -85,7 +85,8 @@ npm run sign:firefox
 
 签名脚本会验证 `.build/firefox` 的版本、add-on ID 与 `data_collection_permissions`，
 提交 AMO unlisted 签名，检查返回 XPI 的 `META-INF` 签名，再替换发布包并更新校验和。
-本机尚未配置 AMO API 凭证，因此 1.0.1 的签名 XPI 尚未生成；配置步骤见
+1.0.1 已通过 AMO API 提交 listed 审核（开发者版本 6924140，提交时间 2026-12-25），
+当前等待 Mozilla 审核，签名 XPI 尚未生成；流程见
 [AMO-SIGNING.md](AMO-SIGNING.md)。
 
 ## 界面验收

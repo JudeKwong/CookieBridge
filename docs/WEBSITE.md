@@ -32,6 +32,8 @@ npm run site:preview   # http://127.0.0.1:4173/
 
 `site:build` 会从 `releases/1.0.1/` 读取包大小、SHA256 与 Firefox 签名状态用于展示；
 **所有下载按钮统一跳转到 GitHub Releases**，站点不再复制安装包。
+如果 `releases/1.0.1/AMO_SUBMISSION.json` 标记为 `pending_review` 且 XPI 尚未签名，
+Firefox 状态会显示“AMO 审核中”。
 
 ## 部署到 Cloudflare Pages
 
