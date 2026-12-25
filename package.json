@@ -12,6 +12,7 @@
     "prelint:firefox": "node scripts/build.mjs",
     "lint:firefox": "web-ext lint --source-dir .build/firefox",
     "sign:firefox": "node scripts/sign-firefox.mjs",
+    "publish:firefox": "node scripts/publish-firefox.mjs",
     "release:firefox": "node scripts/build.mjs && node scripts/sign-firefox.mjs",
     "site:images": "python scripts/optimize-site-images.py",
     "site:og": "node scripts/make-og.mjs",
